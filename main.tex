@@ -1,0 +1,461 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+
+\title[The nearest-unvisited-vertex walk in the mean-field model]{Explicit bounds and short-step asymptotics for the nearest-unvisited-vertex walk in the mean-field model of distance}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Give the edges of the complete graph on $n$ vertices independent exponential lengths of mean $n$, and let $L_n$ be the length of the walk that starts at a uniform vertex and always moves, along a shortest path, to the nearest vertex not yet visited. Aldous asked whether $n^{-1}\E L_n$ converges and whether its limit can be computed, as Frieze's $\zeta(3)$ for the minimum spanning tree and W\"astlund's constant for the travelling salesman tour can. We prove $1.2917\le\liminf_n n^{-1}\E L_n\le\limsup_n n^{-1}\E L_n\le 4.5605$; the lower bound improves the value $\zeta(3)=1.2020\ldots$ that follows from Frieze's theorem. For the expected fraction $F_n(r)$ of moves of length at most $r$ we prove that both $\liminf_n\E F_n(r)$ and $\limsup_n\E F_n(r)$ equal $r/2-r^2/12-r^3/48+19r^4/1920+O(r^5)$ as $r\downarrow0$, and that the expansion continues to every order with rational coefficients given by finite sums of polytope integrals over small trees; a computer evaluation of these integrals gives the next coefficient, $59/51840$. Whether $n^{-1}\E L_n$ converges is not settled here; simulations up to $n=4096$ give $2.18$, still increasing slowly with $n$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $K_n$ be the complete graph on $[n]=\{1,\dots,n\}$ whose edges $e$ carry independent lengths $\ell(e)$, each exponential with mean $n$, and let $d$ be the shortest-path metric. This is the mean-field model of distance in the normalization of Aldous~\cite[Section~4.2]{Ald22}: a fixed vertex sees its shortest edges, in the limit, as a Poisson process of rate one, and the graph is locally tree-like. The nearest-unvisited-vertex (NUV) walk starts at a vertex $v_0$, chosen uniformly and independently of the lengths, and for $1\le i\le n-1$ moves to
+\[
+ v_i=\arg\min_{u\notin\{v_0,\dots,v_{i-1}\}} d(v_{i-1},u);
+\]
+all path lengths are almost surely distinct, so the minimizer is unique. The walk stops at its last new vertex; it does not return to $v_0$. Write $D(v_{i})=d(v_i,v_{i+1})$ for $0\le i\le n-2$ (the length of the move out of $v_i$), $L_n=\sum_{i=0}^{n-2}D(v_i)$, and for $r\ge0$
+\[
+ F_n(r)=\frac1n\#\{i:D(v_i)\le r\},\qquad q_n(r)=\frac1n\#\{i:D(v_i)>r\}=\frac{n-1}n-F_n(r).
+\]
+Moves of length at most $r$ are called short. Since $L_n/n=\int_0^\infty q_n(r)\,dr$, bounds on $\E q_n(r)$ that can be integrated give bounds on $\E L_n/n$. A start at a prespecified vertex gives the same laws, by exchangeability of the vertices.
+
+Aldous~\cite{Ald22} proved that $n^{-1}L_n$ is tight and asked whether $c=\lim_n n^{-1}\E L_n$ exists and can be computed. We give explicit two-sided bounds and an exact small-$r$ expansion of the profile of short moves. Put
+\[
+ P(r)=\frac r2-\frac{r^2}{12}-\frac{r^3}{48}+\frac{19r^4}{1920}.
+\]
+
+\begin{theorem}\label{thm:length}
+\[
+ 1.2917\le\liminf_{n\to\infty}\frac{\E L_n}n\le\limsup_{n\to\infty}\frac{\E L_n}n\le4.5605 .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:quartic}
+For every $r>0$,
+\[
+ -\frac{2805}{32}\,r^5\le\liminf_{n\to\infty}\E F_n(r)-P(r)\le\limsup_{n\to\infty}\E F_n(r)-P(r)\le\frac{1585}{96}\,r^5 .
+\]
+\end{theorem}
+
+For a labelled tree $T$ on $[k]$, vertex $1$ being the tag, and lengths $a\in(0,\infty)^{E(T)}$, run the following growth rule on $T$: start from $S_0=\{1\}$ with budget $b_0=1$; at step $i$ take the shortest edge $e_i$ of $T$ between $S_{i-1}$ and its complement, and if $a_{e_i}\le b_{i-1}$ add its other endpoint to $S_{i-1}$ and set $b_i=b_{i-1}+a_{e_i}$, otherwise stop. Let $\mathcal D_T$ be the set of $a$ for which all $k$ vertices are added, put $b(a)=1+\sum_e a_e$, and let $f_T(a)$ be the fraction of the $k$ vertices $v$ such that the greedy tour of $T$ (with tree distances given by $a$) started at $v$ does not end at the tag and leaves the tag by a move of length at most $1$. Let
+\begin{equation}\label{eq:M}
+ M_{k,j}=\sum_T\int_{\mathcal D_T}b(a)^jf_T(a)\,da ,\qquad c_m=\sum_{k=2}^{m+1}\frac{(-k)^{m-k+1}}{(k-1)!\,(m-k+1)!}\,M_{k,m-k+1},
+\end{equation}
+the sum running over the $k^{k-2}$ labelled trees on $[k]$.
+
+\begin{theorem}\label{thm:local}
+The numbers $M_{k,j}$ and $c_m$ are rational, and for every integer $\nu\ge1$, as $r\downarrow0$,
+\[
+ \liminf_{n\to\infty}\E F_n(r)=\sum_{m=1}^{\nu}c_mr^m+O(r^{\nu+1}),\qquad \limsup_{n\to\infty}\E F_n(r)=\sum_{m=1}^{\nu}c_mr^m+O(r^{\nu+1}).
+\]
+In particular $(c_1,c_2,c_3,c_4)=(1/2,-1/12,-1/48,19/1920)$.
+\end{theorem}
+
+The last statement follows from Theorem~\ref{thm:quartic} and uniqueness of asymptotic expansions. An exact evaluation of~\eqref{eq:M} by computer gives $c_5=59/51840$ (Remark~\ref{rem:c5}).
+
+\subsection*{Prior work and what is new}
+The NUV walk and this model are from Aldous~\cite{Ald22}, published version of arXiv:1912.13175. His Proposition~1 relates $L_{NUV}$ to ball covering numbers; the observation~(2) in its proof is that in any ball of radius $r$ all vertices but at most one have $D(v)\le2r$. His Corollary~7 proves that $n^{-1}L_{NUV}(G_n)$ is tight in the mean-field model, and his Table~3 reports simulated values $2.09$, $2.14$, $2.17$ of $n^{-1}\E L_n$ for $n=100,400,900$. In Section~4.2 he recalls that $\E L^{(n)}_{MST}\sim\zeta(3)n$ (Frieze~\cite{Fri85}) and that the travelling salesman length is asymptotically $2.04\ldots n$ (W\"astlund~\cite[Theorem~1.1]{Was10}), and asks: ``Might it be possible to get a similar explicit result for the NUV length?''; Section~5 repeats the question and proposes local weak convergence to the Poisson weighted infinite tree~\cite{AS04}. Earlier, Bringmann, Engels, Manthey and Rao~\cite[Theorem~4.4]{BEMR15} proved that the nearest-neighbour tour on random shortest-path metrics with $\mathrm{Exp}(1)$ edge weights has expected length $O(1)$; after scaling by $n$ this gives $\E L_n=O(n)$, with an unspecified constant. On i.i.d.\ edge lengths without passing to the shortest-path metric the nearest-neighbour tour behaves differently, its length being of order $\log n$ for exponential lengths of constant mean (Bandyopadhyay and Sajadi~\cite{BS14}). On Poisson point processes the same rule is the greedy walk~\cite{BFL11}; see~\cite{FRS15} for a version on the line in which new points keep arriving. Aldous's expository note~\cite{Ald23} returns to the walk but does not treat the mean-field model. Before this paper the known results on $\E L_n$ were $\E L_n=O(n)$, tightness of $n^{-1}L_n$, and the lower bound $\zeta(3)n(1+o(1))$ that follows from Frieze's theorem (Remark~\ref{rem:zeta}). New here are the numerical bounds $1.2917\le\liminf_n n^{-1}\E L_n\le\limsup_n n^{-1}\E L_n\le4.5605$ of Theorem~\ref{thm:length}, the expansion of the expected fraction of short moves to order $r^4$ in Theorem~\ref{thm:quartic}, and the formula of Theorem~\ref{thm:local} giving every further coefficient as a finite sum of polytope integrals, with the fifth coefficient $c_5$ evaluated. The ingredients are standard: Aldous's observation~(2) above, Janson's description of first-passage percolation on $K_n$~\cite[proof of Theorem~1]{Jan99}, and the Yule-process limit of ball sizes~\cite[Section~4.2]{Ald22}. The existence of $\lim_n n^{-1}\E L_n$, its value and a law of large numbers remain open.
+
+Section~\ref{sec:prelim} collects three lemmas on the model and the walk. Section~\ref{sec:short} proves Theorems~\ref{thm:quartic} and~\ref{thm:local}, Section~\ref{sec:ranked} bounds the long moves, and Section~\ref{sec:length} proves Theorem~\ref{thm:length}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For $Z\subset[n]$ and $s\ge0$ let $B(Z,s)=\{v:d(v,Z)\le s\}$ and $B(v,s)=B(\{v\},s)$. Let $G_r$ be the graph on $[n]$ of the edges of length at most $r$. A path of length at most $r$ uses only edges of $G_r$, so a short move joins two vertices of one component of $G_r$, and within a component that is a tree, distances at most $r$ are tree distances.
+
+For $C\subset[n]$ call the edges with both ends in $C$ internal, those with exactly one end in $C$ boundary edges, and the rest exterior.
+
+\begin{lemma}\label{lem:entry}
+Let $C\subset[n]$.
+\begin{enumerate}
+\item[(a)] If $V$ is the set of visited vertices and $v\in V$ the current one, the next vertex and the length of the move are determined by the lengths of the edges with at least one end in $V$.
+\item[(b)] Up to and including its first visit to $C$, the walk is a function of $v_0$ and the lengths of the boundary and exterior edges of $C$.
+\item[(c)] Let $\mathcal E=\{(\ell(e))_{e\text{ internal}}\in\Gamma\}\cap\{\ell(e)>\beta\text{ for every boundary edge }e\}$, where $\Gamma$ is a Borel set and $\beta\ge0$ is a measurable function of the internal lengths. Conditionally on $\mathcal E$ and on the internal lengths, the first vertex of $C$ visited by the walk is uniform on $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $u$ be the nearest unvisited vertex and $u'$ the first unvisited vertex on a shortest path from $v$ to $u$. Then $d(v,u')\le d(v,u)$, with equality only if $u'=u$, since lengths are positive; so $u'=u$, and the shortest path from $v$ to $u$ has all its interior vertices in $V$. Consequently, if $d_V(v,w)$ denotes the least length of a path from $v$ to $w$ whose interior vertices lie in $V$, then $d_V\ge d$ and the minimum of $d_V(v,\cdot)$ over unvisited vertices is attained at $u$ with value $d(v,u)$. Such paths only use edges with an end in $V$.
+
+(b) Before $C$ is visited no internal edge of $C$ has an end in $V$; apply (a) at each step.
+
+(c) If $v_0\in C$, then $v_0$ is uniform on $C$, because it is independent of the lengths. Suppose $v_0\notin C$ and fix the internal lengths. Under the conditional law the boundary lengths are i.i.d., independent of $v_0$ and of the exterior lengths. Let $\pi$ be a permutation of $[n]$ fixing every vertex outside $C$, and replace the length of each boundary edge $\{x,c\}$, $c\in C$, by that of $\{x,\pi^{-1}(c)\}$. This preserves the conditional law. By (b), applied also on the graph $K_n$ with the internal edges of $C$ deleted (on which the same argument runs and gives the same walk up to the first visit to $C$), the walk up to its first visit to $C$ is transformed by $\pi$. Hence the first vertex of $C$ visited has a law invariant under all permutations of $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:fpp}
+Let $Z\subset[n]$ with $|Z|=m$ be chosen independently of the lengths, and for $m\le i\le n$ let $\tau_i=\min\{s:|B(Z,s)|\ge i\}$. Then $\tau_m=0$ and $\tau_{i+1}-\tau_i$, $m\le i\le n-1$, are independent and exponential with rates $i(n-i)/n$. For each fixed $s>0$ and $v\in[n]$, $|B(v,s)|$ converges in law to $Y_s$ with $\Pb(Y_s\ge j)=(1-e^{-s})^{j-1}$, $j\ge1$.
+\end{lemma}
+
+\begin{proof}
+The first statement is Janson's description of first-passage percolation on $K_n$~\cite[proof of Theorem~1]{Jan99}, there with $\mathrm{Exp}(1)$ lengths and one source: when $i$ vertices have been reached, the $i(n-i)$ edges between them and the rest carry, by memorylessness, independent exponential residual lengths independent of the past. The argument is unchanged with $m$ sources, and lengths of mean $n$ multiply the rates by $1/n$. For the second statement take $Z=\{v\}$: $\Pb(|B(v,s)|\ge j)=\Pb(\tau_j\le s)$, and for fixed $j$ the rates $i(n-i)/n$, $i<j$, converge to $i$, so $\tau_j$ converges in law to $\sum_{i=1}^{j-1}E_i/i$ with $E_i$ independent standard exponentials. By R\'enyi's representation this sum has the law of the maximum of $j-1$ independent standard exponentials, so $\Pb(\tau_j\le s)\to(1-e^{-s})^{j-1}$.
+\end{proof}
+
+$Y_s$ is geometric on $\{1,2,\dots\}$ with parameter $e^{-s}$, the law at time $s$ of the Yule process started from one individual, which is the limit used by Aldous~\cite[Section~4.2]{Ald22}.
+
+\begin{lemma}\label{lem:density}
+Fix $k\ge2$, $s\ge r>0$ and a tree shape $\theta$ on $k$ vertices, and let $a_\theta$ be the number of labelled trees of shape $\theta$ on a fixed $k$-set. For a $k$-set $S$ and a labelled tree $T'$ on $S$ of shape $\theta$ let $\mathcal E(S,T')$ be the event that the edges of $T'$ have length at most $r$ and every other edge with an end in $S$ has length greater than $s$; let $c_S$ be the first vertex of $S$ visited. Let $\phi(T',x,v)$ be a bounded function of a labelled tree, its edge lengths and one of its vertices, invariant under relabelling. Then
+\[
+ \lim_{n\to\infty}\frac1n\,\E\sum_{(S,T')}\mathbf 1_{\mathcal E(S,T')}\,\phi\big(T',\ell(T')/r,c_S\big)=\frac{a_\theta r^{k-1}e^{-ks}}{k!}\cdot\frac1k\sum_{v}\int_{[0,1]^{k-1}}\phi(T_0,x,v)\,dx,
+\]
+where $T_0$ is any labelled tree of shape $\theta$ and $v$ runs over its vertices.
+\end{lemma}
+
+\begin{proof}
+There are $\binom nk a_\theta$ pairs $(S,T')$, and
+\[
+ \Pb(\mathcal E(S,T'))=(1-e^{-r/n})^{k-1}\exp\Big(-\frac sn\Big[k(n-k)+\binom k2-(k-1)\Big]\Big),
+\]
+so $\binom nk a_\theta\Pb(\mathcal E(S,T'))/n\to a_\theta r^{k-1}e^{-ks}/k!$. On $\mathcal E(S,T')$ the lengths of the edges of $T'$ are independent with density proportional to $e^{-x/n}$ on $[0,r]$, so after division by $r$ their law tends to the uniform law on $[0,1]^{k-1}$ in total variation. The event has the form of Lemma~\ref{lem:entry}(c) with $C=S$ and $\beta=s$, so given it and the internal lengths, $c_S$ is uniform on $S$.
+\end{proof}
+
+With $s=r$, $\mathcal E(S,T')$ is the event that $S$ is a component of $G_r$ equal to the tree $T'$.
+
+\section{Short moves}\label{sec:short}
+
+\subsection{Small tree components}
+
+For a tree $T$ with lengths $x$ and a vertex $v$, let $N_T(x,v)$ be the number of moves of length at most $1$ made by the greedy tour of $T$ (repeatedly moving to the nearest unvisited vertex in the tree metric) started at $v$. For a component $C$ of $G_r$ let $N(C)$ be the number of short moves of the NUV walk with source in $C$; their destinations lie in $C$.
+
+\begin{lemma}\label{lem:confined}
+Let $S$ be a $k$-set and $T'$ a tree on $S$, and suppose either $k\le4$ and $\mathcal E(S,T')$ holds with $s=r$, or $k=5$ and $\mathcal E(S,T')$ holds with $s=4r$. Then $N(S)=N_{T'}(\ell(T')/r,c_S)$.
+\end{lemma}
+
+\begin{proof}
+In both cases $S$ is a component of $G_r$ on which $G_r$ is the tree $T'$. While the walk is at a vertex of $S$ and an unvisited vertex of $S$ lies within tree distance $r$, the nearest such vertex is the global nearest unvisited vertex, since every other vertex is at distance greater than $r$, and the move agrees with the greedy tour of $T'$. In particular both make at least one short move from $c_S$, as all of $S$ is unvisited when $c_S$ is reached.
+
+Let $k=5$. All other edges with an end in $S$ exceed $4r$, while the tree diameter is at most $4r$, so distances within $S$ are tree distances and every vertex outside $S$ is farther than $4r$ from $S$. Hence after $c_S$ the walk visits the five vertices consecutively along the greedy tour of $T'$.
+
+Let $k\le4$. The first run of short moves from $c_S$ coincides with that of the tour and visits at least two vertices, so at most two vertices of $S$ remain afterwards, for the walk and for the tour. A short move counted in $N(S)$ ends at an unvisited vertex of $S$ and starts at the current vertex, which lies in $S$ within distance $r$ of it. When the first run ends, no unvisited vertex of $S$ is within distance $r$ of the current vertex, and every vertex is current only at the moment of its first visit. So if one or no vertex remains there are no further short moves, and if two remain, $u$ visited before $w$, the only possible further short move is from $u$ to $w$, which occurs exactly when $d(u,w)\le r$, $w$ being then the nearest unvisited vertex. Since $d(u,w)\le r$ if and only if the tree distance of $u$ and $w$ is at most $r$, and the indicator is symmetric in $u$ and $w$, the walk and the tour make the same number of further short moves.
+\end{proof}
+
+\begin{lemma}\label{lem:table}
+For $x$ uniform on $[0,1]^{k-1}$ and $v$ uniform on the vertices, $\E N_T(x,v)$ takes the values in Table~\ref{tab:trees}.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lccc}
+Shape & $a_\theta$ & $\E N_T(x,v)$ given the entrance & $\E N_T(x,v)$\\
+\hline
+pair & $1$ & $1,\ 1$ & $1$\\
+path, 3 vertices & $3$ & $2,\ 3/2,\ 2$ & $11/6$\\
+path, 4 vertices & $12$ & $3,\ 7/3,\ 7/3,\ 3$ & $8/3$\\
+star, 4 vertices & $4$ & centre $2$, leaves $5/2$ & $19/8$\\
+path, 5 vertices & $60$ & $4,\ 631/192,\ 301/96,\ 631/192,\ 4$ & $85/24$\\
+star, 5 vertices & $5$ & centre $5/2$, leaves $3$ & $29/10$\\
+fork, 5 vertices & $60$ & see Remark~\ref{rem:table} & $1009/320$\\
+\end{tabular}
+\caption{Expected numbers of moves of length at most one of the greedy tour of a tree with independent uniform edge lengths. The fork has degrees $3,2,1,1,1$.}
+\label{tab:trees}
+\end{table}
+
+\begin{proof}
+For a fixed entrance and a fixed visit order, the set of $x\in[0,1]^{k-1}$ producing that order is cut out by the linear inequalities saying that at each step the chosen vertex is nearer than every other unvisited one, each a comparison of two sums of coordinates; up to null sets these polytopes partition the cube. The expectation is the sum over orders and moves of the volume of the order polytope intersected with the half-space where the path sum of that move is at most one. All these polytopes have integer data, and their volumes were computed in exact rational arithmetic (Remark~\ref{rem:table}).
+
+The smallest cases are checked by hand. On the three-vertex path an end entrance gives two short moves; a central entrance moves to the nearer neighbour and then to the other end at distance $x_1+x_2$, which is short with probability $1/2$. On the four-vertex path $1\!-\!2\!-\!3\!-\!4$ with lengths $a,b,c$, an end entrance loses nothing; from vertex $2$, if $a<b$ the walk goes to $1$ and then to $3$ at distance $a+b$, losing a move when $a+b>1$; if $b<a$ it goes to $3$ and then, whether it next visits $4$ or $1$, the last move has length $a+b+c$ and is lost when $a+b+c>1$. The losses have probabilities $1/4$ and $1/2-1/12=5/12$, giving $3-2/3=7/3$. On the four-vertex star a leaf entrance loses a move exactly when the two other lengths sum to more than one, probability $1/2$; from the centre, with the lengths sorted as $x<y<z$, the loss is $\mathbf 1\{x+y>1\}+\mathbf 1\{y+z>1\}$, and the reflection $(x,y,z)\mapsto(1-z,1-y,1-x)$, which preserves the law of the sorted triple, shows that its mean is $\Pb(y+z<1)+\Pb(y+z>1)=1$.
+\end{proof}
+
+\begin{remark}\label{rem:table}
+Table~\ref{tab:trees} is produced by \nolinkurl{code/tree_volumes.py}, with output in \nolinkurl{data/tree_volumes.tsv}. Floating point is used only to locate candidate vertices of each polytope; every vertex is then recomputed exactly from integer constraints and checked against all of them, the faces are read off from the exact sets of tight constraints, and the volume is the sum of exact simplex volumes of a pulling triangulation (\nolinkurl{code/polytope.py}). For every tree and entrance the order polytopes have total volume exactly one. For the fork the entrance values are $533/192$ at the vertex of degree three, $10/3$ at each of the two leaves attached to it, $271/96$ at the vertex of degree two and $7/2$ at the leaf attached to that vertex. An independent simulation with $2\cdot10^6$ samples per tree agrees with every mean in the table within $1.7$ standard errors. The same exact code applied to two six-vertex trees agrees with simulation as well (\nolinkurl{code/test_dim5.py}, \nolinkurl{data/test_dim5.txt}).
+\end{remark}
+
+Define
+\begin{align*}
+ A(r)&=\tfrac12re^{-2r}+\tfrac{11}{12}r^2e^{-3r}+\tfrac{83}{48}r^3e^{-4r}+\tfrac{6659}{1920}r^4e^{-20r},\\
+ B(r)&=\tfrac12r-\tfrac1{12}r^2e^{-3r}-\tfrac{13}{48}r^3e^{-4r}-\tfrac{1341}{1920}r^4e^{-20r}.
+\end{align*}
+
+\begin{proposition}\label{prop:AB}
+For every $r>0$, $A(r)\le\liminf_n\E F_n(r)\le\limsup_n\E F_n(r)\le B(r)$.
+\end{proposition}
+
+\begin{proof}
+Call tabulated the pairs $(S,T')$ of Lemma~\ref{lem:confined} for which its event holds, $T'$ ranging over the shapes of Table~\ref{tab:trees}. Distinct tabulated sets are distinct components of $G_r$, so their short moves are distinct and $nF_n(r)\ge\sum_{\text{tab}}N(S)$. Taking expectations and applying Lemma~\ref{lem:density} with $\phi=N_{T'}$ (and Lemma~\ref{lem:confined}) gives
+\[
+ \liminf_n\E F_n(r)\ge\sum_\theta\frac{a_\theta r^{k_\theta-1}e^{-k_\theta s_\theta}}{k_\theta!}\,\E N_\theta,
+\]
+where $k_\theta$ is the number of vertices of $\theta$, $\E N_\theta$ the mean in Table~\ref{tab:trees}, and $s_\theta=r$ for $k_\theta\le4$, $s_\theta=4r$ for $k_\theta=5$. The coefficients are $1/2$, $3\cdot\frac{11}6/3!=\frac{11}{12}$, $(12\cdot\frac83+4\cdot\frac{19}8)/4!=\frac{83}{48}$ and $(60\cdot\frac{85}{24}+5\cdot\frac{29}{10}+60\cdot\frac{1009}{320})/5!=\frac{6659}{1920}$, which is $A(r)$.
+
+For the upper bound, every short move has its source and destination in one component $C$ of $G_r$, distinct moves have distinct destinations, and the first vertex of $C$ visited is not the destination of a short move. So $N(C)\le|C|-1\le e(C)$, the number of edges of $G_r$ in $C$, and
+\[
+ nF_n(r)=\sum_CN(C)\le|E(G_r)|-\sum_{\text{tab}}\big(e(S)-N(S)\big).
+\]
+Now $\E|E(G_r)|/n=\frac{n-1}2(1-e^{-r/n})\to r/2$, and by Lemma~\ref{lem:density} with $\phi=k-1-N_{T'}$ the subtracted term has limit $\sum_\theta a_\theta r^{k_\theta-1}e^{-k_\theta s_\theta}(k_\theta-1-\E N_\theta)/k_\theta!$. The pair contributes nothing, and the other coefficients are $3\cdot\frac16/3!=\frac1{12}$, $(12\cdot\frac13+4\cdot\frac58)/4!=\frac{13}{48}$ and $(60\cdot\frac{11}{24}+5\cdot\frac{11}{10}+60\cdot\frac{271}{320})/5!=\frac{1341}{1920}$, which is $B(r)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quartic}]
+For $x\ge0$ and $N\ge1$, $|e^{-x}-\sum_{i<N}(-x)^i/i!|\le x^N/N!$ by Taylor's formula with Lagrange remainder. The degree-four Taylor polynomial of a term $\alpha r^{k-1}e^{-\lambda r}$ is $\alpha r^{k-1}\sum_{i\le5-k}(-\lambda r)^i/i!$, and the term differs from it by at most $\alpha\lambda^{6-k}r^5/(6-k)!$. Expanding, the degree-four Taylor polynomials of $A$ and of $B$ are both $P$. Summing the remainders,
+\[
+ A(r)-P(r)\ge-\Big(\tfrac12\cdot\tfrac{2^4}{4!}+\tfrac{11}{12}\cdot\tfrac{3^3}{3!}+\tfrac{83}{48}\cdot\tfrac{4^2}{2!}+\tfrac{6659}{1920}\cdot20\Big)r^5=-\tfrac{2805}{32}r^5,
+\]
+\[
+ B(r)-P(r)\le\Big(\tfrac1{12}\cdot\tfrac{3^3}{3!}+\tfrac{13}{48}\cdot\tfrac{4^2}{2!}+\tfrac{1341}{1920}\cdot20\Big)r^5=\tfrac{1585}{96}r^5,
+\]
+and Proposition~\ref{prop:AB} completes the proof.
+\end{proof}
+
+\begin{remark}\label{rem:series}
+The Taylor series are $A(r)=P(r)-\frac{5695}{96}r^5+O(r^6)$ and $B(r)=P(r)+\frac{1169}{96}r^5+O(r^6)$, so the two bounds separate at order five; numerically (on a grid of step $10^{-4}$) the ratios $|A-P|/r^5$ and $|B-P|/r^5$ decrease on $(0,1]$, so their suprema there are the limits as $r\downarrow0$, namely $5695/96\approx59.3$ and $1169/96\approx12.2$. These expansions, the constants $2805/32$ and $1585/96$, and the coefficients of $A$ and $B$ are recomputed from Table~\ref{tab:trees} by \nolinkurl{code/check_bounds.py} (output \nolinkurl{data/bounds_summary.txt}).
+\end{remark}
+
+\subsection{The local formula}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Fix $r>0$ and choose a tag $\tau\in[n]$ uniformly, independently of everything else. Every vertex except the last one visited is the source of exactly one move, so
+\begin{equation}\label{eq:tag}
+ \E F_n(r)=\Pb\big(\tau\ne v_{n-1},\ D(\tau)\le r\big).
+\end{equation}
+
+\emph{Growth from the tag.} Let $S_0=\{\tau\}$ and $\beta_0=r$. Given $S_{i-1}\ne[n]$ and $\beta_{i-1}$, let $e_i$ be the shortest edge between $S_{i-1}$ and its complement, of length $w_i$. If $w_i\le\beta_{i-1}$, add its other endpoint to obtain $S_i$ and put $\beta_i=\beta_{i-1}+w_i$; otherwise stop. Write $S$ for the final set, $\kappa=|S|$ and $\beta$ for the final budget. Since $w_i\le\beta_{i-1}$, $\beta_i\le2\beta_{i-1}$, so $w_i\le2^{i-1}r$ and $\beta\le2^{\kappa-1}r$. The accepted edges form a tree on $S$ of total length $\beta-r$, and, unless $S=[n]$, every edge between $S$ and its complement is longer than $\beta$. Hence any two vertices of $S$ are at distance less than $\beta$, realized by paths inside $S$ (a path leaving $S$ is longer than $\beta$), and every vertex outside $S$ is at distance greater than $\beta\ge r$ from $S$. It follows that once the walk enters $S$ it visits all of $S$ consecutively along the greedy tour of $S$ for the metric of the graph induced on $S$, and that the move out of the last vertex of $S$, if there is one, is longer than $r$. Therefore, with $c_S$ the first vertex of $S$ visited, the event in~\eqref{eq:tag} is the event that in the greedy tour of $S$ started at $c_S$ the tag is not last and leaves by a move of length at most $r$.
+
+\emph{The conditional law of the entrance.} For a set $S\ni\tau$ and a tree $T'$ on $S$, the event $\{$final set $S$, accepted tree $T'\}$ is the intersection of two events: the growth rule run on the graph induced on $S$ accepts exactly the edges of $T'$ and reaches all of $S$; and every boundary edge of $S$ is longer than $r$ plus the total length of $T'$. Indeed, if the second event holds, at each step the edge accepted inside $S$ is no longer than the current budget, hence shorter than every boundary edge, so the rule on $K_n$ makes the same choices and stops at $S$. Conversely, if the rule on $K_n$ ends with $S$ and $T'$, each edge it accepted was the shortest edge leaving the current set, and it lies inside $S$, so the rule on the graph induced on $S$ makes the same choices; the boundary condition was shown above. The first event depends on the internal lengths only, and the bound in the second is a function of them, so by Lemma~\ref{lem:entry}(c), applied conditionally on $\tau$, the entrance $c_S$ is uniform on $S$ given the event and the internal lengths.
+
+\emph{Sets of fixed size.} Fix $k\ge2$. Let $W$ be the event that some internal edge of $S$ outside $T'$ has length at most $2^{k-1}r$. The expected number of pairs $(S,T')$ with $|S|=k$, all edges of $T'$ at most $2^{k-1}r$ and $W$ is at most $n^{k-1}k^{k-2}(2^{k-1}r/n)^{k-1}\binom k2 2^{k-1}r/n=O(1/n)$. Off $W$ the internal edges outside $T'$ are longer than every budget. Hence the rule run on the graph induced on $S$ accepts exactly $T'$ and all of $S$ if and only if the rule run on $T'$ alone does: in either case each accepted edge is no longer than the current budget, so it is shorter than every internal edge outside $T'$. These edges are also used by no shortest path inside $S$, since such paths are shorter than $\beta\le2^{k-1}r$, so the greedy tour of $S$ is that of the tree $T'$. Writing $a=\ell(T')/r$ and identifying $S$ with $[k]$ by a bijection sending $\tau$ to $1$, the contribution of size $k$ to~\eqref{eq:tag} is therefore, up to $O(1/n)$,
+\[
+ \binom{n-1}{k-1}\sum_T\int_{\mathcal D_T}f_T(a)\prod_{e\in T}\Big(\frac rne^{-ra_e/n}\Big)\,e^{-k(n-k)rb(a)/n}\,e^{-(\binom k2-k+1)2^{k-1}r/n}\,da ,
+\]
+using the conditional uniformity of $c_S$ to replace the indicator of the tag's short move by its average $f_T(a)$ over entrances. The set $\mathcal D_T$ lies in $[0,2^{k-2}]^{k-1}$, the integrand converges uniformly there, and $\binom{n-1}{k-1}(r/n)^{k-1}\to r^{k-1}/(k-1)!$, so the contribution converges to
+\[
+ \Phi_k(r)=\frac{r^{k-1}}{(k-1)!}\sum_T\int_{\mathcal D_T}e^{-krb(a)}f_T(a)\,da .
+\]
+The size $k=1$ contributes nothing, since then every edge at $\tau$ is longer than $r$.
+
+\emph{Large sets.} If the rule accepts at least $K$ edges, its first $K$ accepted edges form a tree on $\tau$ and $K$ other vertices with all lengths at most $2^{K-1}r$. A union bound over the $\binom{n-1}K$ vertex sets and $(K+1)^{K-1}$ labelled trees gives, for every $n$,
+\[
+ \Pb(\kappa\ge K+1)\le\binom{n-1}K(K+1)^{K-1}\Big(\frac{2^{K-1}r}n\Big)^K\le\frac{(K+1)^{K-1}}{K!}(2^{K-1}r)^K=:\varepsilon_K(r).
+\]
+Hence both $\liminf_n\E F_n(r)$ and $\limsup_n\E F_n(r)$ lie within $\varepsilon_K(r)$ of $\sum_{k=2}^K\Phi_k(r)$. The bound $\varepsilon_K(r)$ is useful only for small $r$: for every fixed $r>0$ the growth absorbs all vertices with probability bounded below in $n$ (see Open problem~\ref{op:growth}), so Theorem~\ref{thm:local} is an asymptotic expansion as $r\downarrow0$, and $\sum_k\Phi_k(r)$ does not account for the contribution of this event to $\E F_n(r)$.
+
+\emph{Expansion.} Fix $\nu$ and take $K=\nu+1$, so that $\varepsilon_K(r)=O(r^{\nu+1})$. Since $1\le b(a)\le2^{k-1}$ on $\mathcal D_T$, the Lagrange remainder gives, with $J=\nu-k+1$,
+\[
+ \Big|\Phi_k(r)-\sum_{j=0}^{J}\frac{(-k)^jr^{k-1+j}}{(k-1)!\,j!}M_{k,j}\Big|\le\frac{r^{k-1}}{(k-1)!}\,\frac{(k2^{k-1}r)^{J+1}}{(J+1)!}\,M_{k,0}=O(r^{\nu+1}).
+\]
+Collecting the powers $r^m$, $m=k-1+j\le\nu$, gives the coefficients $c_m$ of~\eqref{eq:M}.
+
+\emph{Rationality.} Inside $\mathcal D_T$ the order of growth, the visit order of the tour from each starting vertex and the short-move test at the tag are constant on the cells of a finite arrangement of hyperplanes with integer coefficients: a length against another length, a length against $1$ plus a sum of lengths, a sum of lengths against another sum, and a sum of lengths against $1$. So $\mathcal D_T$ is, up to a null set, a finite union of bounded polytopes with rational vertices on each of which $f_T$ is constant, and the integral of $b(a)^j$ over a rational simplex is rational, for instance by the identity~\cite[(6)]{BBDKV11} $\int_\Delta\lambda^j=j!\,(k-1)!\,\mathrm{vol}(\Delta)\,h_j(\lambda(p_0),\dots,\lambda(p_{k-1}))/(j+k-1)!$ for an affine function $\lambda$ on a simplex $\Delta$ with vertices $p_i$, where $h_j$ is the complete homogeneous symmetric polynomial of degree $j$ (stated there for linear forms; the affine case follows by a translation).
+\end{proof}
+
+\begin{remark}\label{rem:c5}
+\nolinkurl{code/local_coeffs.py} evaluates~\eqref{eq:M} exactly by the polytope method of Remark~\ref{rem:table}, grouping the labelled trees by their isomorphism type as trees rooted at the tag. It finds $M_{2,j}=\frac12,\frac34,\frac76,\frac{15}8,\frac{31}{10}$ for $j=0,\dots,4$, $M_{3,j}=\frac{17}6,\frac{119}{18},\frac{199}{12},\frac{2659}{60}$, $M_{4,j}=\frac{363}8,\frac{11433}{64},\frac{248087}{320}$, $M_{5,j}=\frac{161839}{80},\frac{2813823}{200}$ and $M_{6,0}=\frac{103421669}{432}$, hence $c_1,\dots,c_4$ as in Theorem~\ref{thm:local} and
+\[
+ c_5=\frac{59}{51840}\approx0.001138
+\]
+(output in \nolinkurl{data/local_coeffs.txt}). The agreement of $c_1,\dots,c_4$ with Theorem~\ref{thm:quartic}, which rests on the independent Table~\ref{tab:trees}, is a check on the program, and $c_5$ lies between the fifth-order coefficients $-5695/96$ and $1169/96$ of $A$ and $B$, as it must. \nolinkurl{code/local_mc.py} estimates the same moments by an importance-sampling simulation that does not use the polytope code (output in \nolinkurl{data/local_mc.txt} and \nolinkurl{data/local_mc_large.txt}); with $4\cdot10^5$ samples every estimate is within $2.1$ standard errors of the exact value, and with $2\cdot10^6$ samples the two largest moments $M_{5,1}$ and $M_{6,0}$ are within $0.1$ and $1.5$ standard errors. The terms of $c_5$ cancel to about six digits, so the Monte Carlo estimates check the moments but not $c_5$; the value of $c_5$ rests on the exact evaluation.
+\end{remark}
+
+\section{Ranked moves}\label{sec:ranked}
+
+Let $D_{(1)}\ge D_{(2)}\ge\dots\ge D_{(n-1)}$ be the move lengths in decreasing order, and $H_0=0$, $H_k=\sum_{i=1}^k1/i$.
+
+\begin{proposition}\label{prop:ranked}
+Let $1\le j\le n-1$, $m=\lceil j/2\rceil$, $h=\lfloor j/2\rfloor$, fix $m$ vertices $Z$ and let $T_j=\tau_{n-h}$ in the notation of Lemma~\ref{lem:fpp}. Then $D_{(j)}\le2T_j$ for every starting vertex, and
+\[
+ \E D_{(j)}\le2\,\E T_j=2\big(H_{n-h-1}-H_{m-1}+H_{n-m}-H_h\big).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $Q$ be the set consisting of the sources of the moves longer than $2T_j$ and of the last vertex $v_{n-1}$. If $x,y\in Q$ and $x$ is visited before $y$, then $x$ is the source of a move longer than $2T_j$ made while $y$ was unvisited, so $d(x,y)\ge D(x)>2T_j$. This sharpens Aldous's observation~\cite[(2) in the proof of Proposition~1]{Ald22}. Each ball $B(z,T_j)$, $z\in Z$, has diameter at most $2T_j$ and so contains at most one point of $Q$, and at most $h$ vertices lie outside $B(Z,T_j)$. Hence $|Q|\le m+h=j$, at most $j-1$ moves are longer than $2T_j$, and $D_{(j)}\le2T_j$. By Lemma~\ref{lem:fpp}, $\E T_j=\sum_{i=m}^{n-h-1}\frac n{i(n-i)}=\sum_{i=m}^{n-h-1}\big(\frac1i+\frac1{n-i}\big)$, which is the stated expression.
+\end{proof}
+
+\begin{corollary}\label{cor:ranked}
+For every $r>0$, $\limsup_n\E q_n(r)\le2/(1+e^{r/4})$.
+\end{corollary}
+
+\begin{proof}
+Let $2/(1+e^{r/4})<x<1$ and $j=\lceil xn\rceil$. As $n\to\infty$, $\E T_j\to2\log\frac{2-x}x$, and since every term of $\Var T_j=\sum_{i=m}^{n-h-1}(\frac1i+\frac1{n-i})^2$ is at most $(4/(xn))^2$, $\Var T_j\le16/(x^2n)$. The inequality $4\log\frac{2-x}x<r$ is equivalent to $x>2/(1+e^{r/4})$, so $\Pb(2T_j>r)\to0$ by Chebyshev's inequality. On $\{D_{(j)}\le r\}$ at most $j-1$ moves are longer than $r$, hence $\E q_n(r)\le(j-1)/n+\Pb(2T_j>r)$, whose limit superior is at most $x$.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+For every $n$ and $R>0$, $\int_R^\infty\E q_n(r)\,dr\le67/R$.
+\end{lemma}
+
+\begin{proof}
+$\int_R^\infty q_n(r)\,dr=\frac1n\sum_j(D_{(j)}-R)_+$ and $(D-R)_+\le D^2/(4R)$. $T_j$ is a sum of independent exponential variables $X_i$, and $\|X_i\|_2=\sqrt2\,\E X_i$, so $\|T_j\|_2\le\sqrt2\,\E T_j$ and $\E D_{(j)}^2\le8(\E T_j)^2$. Since $m,h+1\ge j/2$, $\sum_{i=m}^{n}\frac1i\le\frac1m+\log\frac nm\le1+\log\frac{2n}j$ and similarly for the second sum, so $\E T_j\le2(1+\log(2n/j))$. The function $y\mapsto(1+\log(2/y))^2$ is decreasing, so
+\[
+ \frac1n\sum_{j=1}^{n-1}\E D_{(j)}^2\le\frac{32}n\sum_{j=1}^{n-1}\Big(1+\log\frac{2n}j\Big)^2\le32\int_0^1\Big(1+\log\frac2y\Big)^2dy=32(\gamma^2+2\gamma+2),
+\]
+with $\gamma=1+\log2$; this is less than $268$, and dividing by $4R$ gives the claim.
+\end{proof}
+
+\section{Bounds on the length}\label{sec:length}
+
+Let
+\[
+ \Lambda(r)=\tfrac32e^{-r}-\tfrac12e^{-2r}+\tfrac13r^2e^{-3r}+\tfrac{29}{48}r^3e^{-4r}+\tfrac{2261}{1920}r^4e^{-20r}
+\]
+and, for integers $t\ge1$,
+\[
+ U_t(r)=1-\frac1t\sum_{i=1}^{t-1}\big(1-e^{-r/2}\big)^i .
+\]
+
+\begin{lemma}\label{lem:lower}
+For every $r>0$, $\liminf_n\E q_n(r)\ge\max\{1-B(r),\Lambda(r)\}$.
+\end{lemma}
+
+\begin{proof}
+Since $q_n=(n-1)/n-F_n$, the bound $1-B$ is Proposition~\ref{prop:AB}. For $\Lambda$, let $\iota(v)$ be the number of short moves with $v$ as source or destination. Then $\sum_v\iota(v)=2nF_n(r)$, and $\iota(v)\le\min\{2,|B(v,r)|-1\}$, as the two moves at $v$ go to distinct vertices. For a tabulated pair $(S,T')$ (as in the proof of Proposition~\ref{prop:AB}), $|B(v,r)|$ for $v\in S$ counts the vertices of $S$ within tree distance $r$ of $v$, and the excess $\xi(S)=\frac12\sum_{v\in S}\min\{2,|B(v,r)|-1\}-N(S)$ is non-negative. Hence
+\[
+ F_n(r)\le\frac1{2n}\sum_v\min\{2,|B(v,r)|-1\}-\frac1n\sum_{\text{tab}}\xi(S).
+\]
+By Lemma~\ref{lem:fpp} and bounded convergence the first term has expectation tending to $\frac12\E\min\{2,Y_r-1\}=\frac12[(1-p)+(1-p)^2]$, $p=e^{-r}$, and $1-\frac12[(1-p)+(1-p)^2]=\frac32e^{-r}-\frac12e^{-2r}$.
+
+The expected excess follows from Lemma~\ref{lem:density}. In a tree with at least three vertices, a vertex that is not a leaf has two neighbours within distance $r$, so its bound is $2$. A leaf with neighbour $u$ of degree $\delta$ has bound $2$ exactly when its own length plus the least other length at $u$ is at most one in units of $r$; for independent uniforms this has probability $\E(1-\min\text{ of }\delta-1\text{ uniforms})=1-1/\delta$. So the expected half-sum of the bounds over a tree with $k$ vertices is $k-\frac12\sum_{\text{leaves}}1/\delta$, and the expected excess is this minus $\E N_\theta$. The excesses are $\frac23$, $\frac56$, $\frac98$, $\frac{23}{24}$, $\frac85$, $\frac{1213}{960}$ for the three-path, four-path, four-star, five-path, five-star and fork, and $0$ for the pair. Multiplying by the densities of Lemma~\ref{lem:density} gives the coefficients $3\cdot\frac23/3!=\frac13$, $(12\cdot\frac56+4\cdot\frac98)/4!=\frac{29}{48}$ and $(60\cdot\frac{23}{24}+5\cdot\frac85+60\cdot\frac{1213}{960})/5!=\frac{2261}{1920}$ of $\Lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:upper}
+For every $r>0$ and every integer $t\ge1$, $\limsup_n\E q_n(r)\le\min\{1-A(r),\,U_t(r)\}$.
+\end{lemma}
+
+\begin{proof}
+The first bound is Proposition~\ref{prop:AB}. For $U_t$ let $Q$ be the set of sources of moves longer than $r$ together with $v_{n-1}$. As in the proof of Proposition~\ref{prop:ranked}, points of $Q$ are at mutual distance greater than $r$, so the closed balls $B(x,r/2)$, $x\in Q$, are disjoint, and $|Q|=nq_n(r)+1$. Therefore
+\[
+ t\,|Q|\le\sum_{x\in Q}|B(x,r/2)|+\sum_{x\in Q}\big(t-|B(x,r/2)|\big)_+\le n+\sum_{v\in[n]}\big(t-|B(v,r/2)|\big)_+ .
+\]
+Divide by $tn$ and take expectations. By Lemma~\ref{lem:fpp} and bounded convergence, $\limsup_n\E q_n(r)\le(1+\E(t-Y_{r/2})_+)/t$, and $\E(t-Y)_+=\sum_{i=1}^{t-1}\Pb(Y\le i)=\sum_{i=1}^{t-1}(1-(1-e^{-r/2})^i)$, which gives $U_t(r)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:length}]
+By Tonelli, $\E L_n/n=\int_0^\infty\E q_n(r)\,dr$. Fatou's lemma and Lemma~\ref{lem:lower} give $\liminf_n\E L_n/n\ge\int_0^\infty\max\{1-B,\Lambda\}\,dr$. For $R>0$, since $0\le\E q_n\le1$, the reverse Fatou lemma on $[0,R]$ and Lemma~\ref{lem:tail} give $\limsup_n\E L_n/n\le\int_0^R\limsup_n\E q_n(r)\,dr+67/R$; letting $R\to\infty$ and using Lemma~\ref{lem:upper}, $\limsup_n\E L_n/n\le\int_0^\infty\min\{1-A,\inf_tU_t\}\,dr$. Every function in these envelopes is a valid pointwise bound on all of $(0,\infty)$, so any choice of one of them on each piece of a partition of $(0,\infty)$ gives a valid bound on the integral. With $1-B$ on $[0,0.9543]$ and $\Lambda$ on $[0.9543,\infty)$ the lower integral is $1.29179\ldots$, in closed form. For the upper integral, $1-A$ on $[0,0.8195]$, $U_2$ on $[0.8195,1.3865]$, then $U_t$ with $t$ increasing from $3$ to $210$ on $[1.3865,20]$, then on $[20,80]$ the bound $U_t(r)\le\frac1t+\frac{t-1}2p-\frac1t\binom t3p^2+\frac1t\binom t4p^3$, $p=e^{-r/2}$, which follows from $(1-p)^i\ge1-ip+\binom i2p^2-\binom i3p^3$, with $t$ chosen on cells of width $0.05$, and finally $U_t\le\frac1t+\frac{t-1}2e^{-r/2}$ with $t=\lceil\sqrt2e^{r/4}\rceil$, which is at most $\sqrt2e^{-r/4}$, on $[80,\infty)$, give $4.56048$. Each piece is integrated in closed form; $\int_a^cU_t$ is computed from $J_0=c-a$ and $J_i=J_{i-1}-\frac2i[(1-e^{-r/2})^i]_a^c$, where $J_i=\int_a^c(1-e^{-r/2})^idr$.
+\end{proof}
+
+\begin{remark}\label{rem:constants}
+The coefficients of $\Lambda$ are recomputed from Table~\ref{tab:trees}, and the two integrals and the partition behind them computed, by \nolinkurl{code/check_bounds.py} in $30$-digit arithmetic; the pieces and their integrals are listed in \nolinkurl{data/bounds_certificate.tsv}, and the totals in \nolinkurl{data/bounds_summary.txt}. The lower total is $1.291794\ldots$ and the upper total $4.560477\ldots$. Of the two lower bounds, $1-B$ is the larger one up to $r\approx0.954$ (near $0$ the difference is $\frac{1901}{240}r^5+O(r^6)$) and $\Lambda$ is the larger one afterwards. The bound $2/(1+e^{r/4})$ of Corollary~\ref{cor:ranked} is not used in the upper envelope; Proposition~\ref{prop:ranked}, from which it is derived, enters through Lemma~\ref{lem:tail}. For comparison, $\Lambda$ alone gives the exact value $\int_0^\infty\Lambda=\frac{26725808141}{20736000000}=1.28886\ldots$, the cruder upper envelope $1-A$ on $[0,\frac12]$, $U_2,U_4,U_6,U_{10}$ on $[\frac12,2],[2,4],[4,6],[6,8]$ and $\sqrt2e^{-r/4}$ beyond $8$ gives $4.63431\ldots$, and Corollary~\ref{cor:ranked} alone gives $\int_0^\infty2/(1+e^{r/4})\,dr=8\log2=5.545\ldots$.
+\end{remark}
+
+\begin{remark}\label{rem:zeta}
+The walk is a Hamiltonian path in the metric $d$, so $L_n$ is at least the weight of a minimum spanning tree for $d$, which equals the weight of a minimum spanning tree of $K_n$ for the lengths $\ell$: replacing each edge of a $d$-minimal tree by a shortest path gives a connected spanning subgraph of no larger $\ell$-weight, and conversely $d\le\ell$. By Frieze's theorem~\cite[Theorem, (1a)]{Fri85}, which covers edge distributions with $F'(0)=1$ and finite mean, in particular $\mathrm{Exp}(1)$, the expected minimum spanning tree weight is $\sim\zeta(3)n$ in our normalization. This gives $\liminf_n\E L_n/n\ge\zeta(3)=1.2020\ldots$, and Theorem~\ref{thm:length} improves it by about $0.09$. For comparison, the optimal tour for the lengths $\ell$ has length $\sim2.0415n$ in probability~\cite[Theorem~1.1]{Was10}; it is not comparable with $L_n$ termwise, since $L_n$ is measured in the metric $d$.
+\end{remark}
+
+\begin{remark}\label{rem:sim}
+\nolinkurl{code/walk_sim.py} simulates the walk exactly: it generates only edges of length at most $4.5\log n$, computes all distances by Dijkstra's algorithm and checks that all of them are below that threshold, which makes them the distances of $K_n$. With one uniform start per graph, the mean of $L_n/n$ over $256$ graphs at $n=1024$, $128$ graphs at $n=2048$ and $64$ graphs at $n=4096$ was $2.1688$, $2.1764$ and $2.1806$, each with standard error about $0.005$ (output in \nolinkurl{data/sim_1024.tsv}, \nolinkurl{data/sim_2048.tsv}, \nolinkurl{data/sim_4096.tsv}); Aldous reports $2.17$ at $n=900$~\cite[Table~3]{Ald22}. At $n=4096$ the means of $F_n(0.1)$ and $F_n(0.2)$ were $0.04892\pm0.00038$ and $0.09609\pm0.00058$, against $[A,B]=[0.04893,0.04919]$ and $[0.09347,0.09718]$. These are finite-$n$ means with Monte Carlo errors only; they say nothing rigorous about the limit.
+\end{remark}
+
+\section*{Open problems}
+
+All questions concern the mean-field model above.
+
+\begin{enumerate}
+\item Does $\lim_n n^{-1}\E L_n$ exist, and is it the mean step length of a nearest-unvisited process on the Poisson weighted infinite tree, as Aldous suggests~\cite[Section~5]{Ald22}? The proofs above stop short of this because Lemmas~\ref{lem:lower} and~\ref{lem:upper} use the walk only through the incidence bound and the edge count, which hold for every visiting order, and through the one-step property $d(x,y)\ge D(x)$ for $y$ visited after $x$, which gives the packing of balls around sources of long moves. The walk's order enters exactly only on tabulated components, through Lemma~\ref{lem:entry}(c), which describes where a component is first entered but not what has been visited around it at that moment. An identification of the limit needs this joint information at a typical vertex.
+
+\item\label{op:growth} For a fixed $r>0$, does $\lim_n\E F_n(r)$ exist? Is the series $\sum_mc_mr^m$ of Theorem~\ref{thm:local} convergent for small $r$, and if so, how is its sum related to $\lim_n\E F_n(r)$? The proof of Theorem~\ref{thm:local} brackets $\liminf$ and $\limsup$ within $\limsup_n\Pb(\kappa\ge K+1)\le\varepsilon_K(r)$ of $\sum_{k\le K}\Phi_k(r)$, and at fixed $r>0$ this error does not tend to $0$ as $K\to\infty$. We sketch why. The budget of the growth rule never decreases, so the final set contains, at every step, the component of the current set in the graph of edges of length at most the current budget. With probability bounded below in $n$ the budget exceeds $2$ after a bounded number of steps and the component of the current set in $G_2$ is the giant component of $G_2$; the budget then becomes of order $n$ and the growth absorbs all $n$ vertices. Hence, for every $r>0$, $\Pb(\kappa=n)$ is bounded below in $n$ (in simulations with $n$ from $1000$ to $8000$ it is about $0.035$ at $r=0.2$ and $0.1$ at $r=0.3$; \nolinkurl{code/growth_sim.py}, output in \nolinkurl{data/growth_sim.txt}). This probability is at most $\varepsilon_K(r)=O(r^K)$ for every $K$, so it does not affect the expansion, but its contribution to $\E F_n(r)$ is not captured by $\sum_k\Phi_k(r)$. Identifying $\lim_n\E F_n(r)$ requires the behaviour of the walk on the event that the growth from the tag is macroscopic.
+
+\item Does $L_n/n-\E L_n/n$ tend to $0$ in probability, as Aldous's simulated standard deviations of order $n^{1/2}$ suggest~\cite[Table~3]{Ald22}? All our arguments go through expectations, and since the two-sided bounds do not match, concentration of the quantities appearing in them would not give concentration of $L_n/n$. A proof would need control of how a change in one edge length propagates through the rest of the walk, which can reroute it entirely.
+
+\item Is $\limsup_n\E q_n(r)=O(e^{-\alpha r})$ as $r\to\infty$ for some $\alpha>\frac14$, and is $\alpha=1$ possible? Lemma~\ref{lem:lower} gives $\liminf_n\E q_n(r)\ge\frac32e^{-r}-\frac12e^{-2r}$, while Corollary~\ref{cor:ranked} and Lemma~\ref{lem:upper} only give decay at rate $\frac14$. In the packing bound the deficits $(t-|B(v,r/2)|)_+$ are charged to all vertices, of which a fraction of order $te^{-r/2}$ have small balls; balancing this against $1/t$ forces $t\approx e^{r/4}$. A better rate needs to know that sources of long moves are not concentrated on vertices with small balls.
+
+\item Do the methods give explicit two-sided bounds in Aldous's model of uniform random points in the unit square~\cite[Section~3]{Ald22}, for $n^{-1/2}\E L_n$? The packing bound of Lemma~\ref{lem:upper} carries over with Poisson ball sizes in place of $Y_{r/2}$, but Lemma~\ref{lem:entry}(c) does not: the distances from a cluster to the outside are not exchangeable over the points of the cluster, so the entrance of a small cluster need not be uniform, and the exact counts of Section~\ref{sec:short} have no direct analogue.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs named in the remarks, which compute Table~\ref{tab:trees}, the coefficients of $A$, $B$ and $\Lambda$, the constants of Theorems~\ref{thm:length} and~\ref{thm:quartic}, the moments $M_{k,j}$ and $c_5$, and the simulations, are in the directory \nolinkurl{code/} accompanying this paper, and their outputs, including the piecewise certificate for the integrals, are in \nolinkurl{data/}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. The results were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and the improved constants of Theorem~\ref{thm:length} come from one of these checks. An agent running Anthropic's Claude wrote the text and the accompanying programs, and its evaluation of~\eqref{eq:M} gives $c_5$. No proof assistant was used. The model, the walk and the question are due to Aldous~\cite{Ald22}, the description of first-passage percolation on the complete graph to Janson~\cite{Jan99}, and the minimum spanning tree limit to Frieze~\cite{Fri85}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Ald22}
+D.~J.~Aldous,
+\emph{The nearest unvisited vertex walk on random graphs},
+Probab.\ Engrg.\ Inform.\ Sci.\ \textbf{36} (2022), no.~3, 851--867. \url{https://doi.org/10.1017/S0269964821000115}; arXiv:1912.13175v2.
+
+\bibitem{Ald23}
+D.~J.~Aldous,
+\emph{Exploring endless space},
+College Math.\ J.\ \textbf{54} (2023), no.~3, 179--185. \url{https://doi.org/10.1080/07468342.2023.2201150}
+
+\bibitem{AS04}
+D.~Aldous and J.~M.~Steele,
+\emph{The objective method: probabilistic combinatorial optimization and local weak convergence},
+in: Probability on Discrete Structures, Encyclopaedia Math.\ Sci.\ \textbf{110}, Springer, Berlin, 2004, 1--72. \url{https://doi.org/10.1007/978-3-662-09444-0_1}
+
+\bibitem{BBDKV11}
+V.~Baldoni, N.~Berline, J.~A.~De~Loera, M.~K\"oppe and M.~Vergne,
+\emph{How to integrate a polynomial over a simplex},
+Math.\ Comp.\ \textbf{80} (2011), no.~273, 297--325. \url{https://doi.org/10.1090/S0025-5718-2010-02378-6}
+
+\bibitem{BS14}
+A.~Bandyopadhyay and F.~Sajadi,
+\emph{On the nearest-neighbor algorithm for the mean-field traveling salesman problem},
+J.\ Appl.\ Probab.\ \textbf{51} (2014), no.~1, 106--117. \url{https://doi.org/10.1239/jap/1395771417}
+
+\bibitem{BFL11}
+C.~Bordenave, S.~Foss and G.~Last,
+\emph{On the greedy walk problem},
+Queueing Syst.\ \textbf{68} (2011), no.~3--4, 333--338. \url{https://doi.org/10.1007/s11134-011-9246-x}
+
+\bibitem{BEMR15}
+K.~Bringmann, C.~Engels, B.~Manthey and B.~V.~R.~Rao,
+\emph{Random shortest paths: non-Euclidean instances for metric optimization problems},
+Algorithmica \textbf{73} (2015), no.~1, 42--62. \url{https://doi.org/10.1007/s00453-014-9901-9}
+
+\bibitem{FRS15}
+S.~Foss, L.~T.~Rolla and V.~Sidoravicius,
+\emph{Greedy walk on the real line},
+Ann.\ Probab.\ \textbf{43} (2015), no.~3, 1399--1418. \url{https://doi.org/10.1214/13-AOP898}
+
+\bibitem{Fri85}
+A.~M.~Frieze,
+\emph{On the value of a random minimum spanning tree problem},
+Discrete Appl.\ Math.\ \textbf{10} (1985), 47--56. \url{https://doi.org/10.1016/0166-218X(85)90058-7}
+
+\bibitem{Jan99}
+S.~Janson,
+\emph{One, two and three times $\log n/n$ for paths in a complete graph with random weights},
+Combin.\ Probab.\ Comput.\ \textbf{8} (1999), no.~4, 347--361. \url{https://doi.org/10.1017/S0963548399003892}
+
+\bibitem{Was10}
+J.~W\"astlund,
+\emph{The mean field traveling salesman and related problems},
+Acta Math.\ \textbf{204} (2010), no.~1, 91--150. \url{https://doi.org/10.1007/s11511-010-0046-7}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
